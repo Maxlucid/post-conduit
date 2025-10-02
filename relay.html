@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Post Conduit</title>
+</head>
+<body>
+  <h3 id="status">Waiting for payload...</h3>
+  <pre id="out"></pre>
+  <script>
+    (function(){
+      try {
+        const out = (s)=>{ document.getElementById('out').textContent += s + '\n'; };
+        const hash = location.hash && location.hash.slice(1);
+        if (!hash) { document.getElementById('status').textContent = 'No payload found in URL fragment.'; return; }
+
+        let payloadJson = decodeURIComponent(hash);
+        let payload;
+        try { payload = JSON.parse(payloadJson); }
+        catch(e) { document.getElementById('status').textContent = 'Failed to parse payload JSON'; out(String(e)); return; }
+
+        document.getElementById('status').textContent = 'Posting payload';
+
+        // POST to an Apps Script doPost endpoint
+        const webAppUrl = "https://script.google.com/macros/s/AKfycbwhaWg5l-7X58BDUeLv2lakA2fKUd6cmbjmOmF9jBZ67ZoxNOjEp96wcEuXzCvAwR6e/exec";
+        fetch(webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        .then(r => r.text())
+        .then(text => {
+          document.getElementById('status').textContent = 'Posted. Response:';
+          out(text);
+        })
+        .catch(err => {
+          document.getElementById('status').textContent = 'Fetch error:';
+          out(String(err));
+        });
+
+      } catch (err) {
+        document.getElementById('status').textContent = 'Fatal error';
+        document.getElementById('out').textContent = String(err);
+      }
+    })();
+  </script>
+</body>
+</html>
